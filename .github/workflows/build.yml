@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
+      - run: python scripts/prefetch.py
       - run: cargo xtask package-portable
       - uses: actions/upload-artifact@v4
         with:
