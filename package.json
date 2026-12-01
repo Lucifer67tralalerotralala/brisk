@@ -1,0 +1,39 @@
+{
+  "name": "brisk-electron",
+  "version": "0.4.3-electron.2",
+  "description": "A lightweight Electron reimplementation of Brisk IDE with Ruff and ty Python intelligence",
+  "main": "src/main/main.js",
+  "author": "Brisk Electron contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "npm run build:renderer && electron .",
+    "start:software": "set PYLITE_SOFTWARE=1&& npm run start",
+    "build:renderer": "esbuild src/renderer/app.js --bundle --format=esm --splitting --target=chrome120 --outdir=src/renderer/bundle --entry-names=renderer --chunk-names=chunks/[name]-[hash] --minify",
+    "test": "node --test tests/*.test.js",
+    "build:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\build.ps1",
+    "clean": "node scripts/clean.js"
+  },
+  "dependencies": {
+    "codemirror": "6.0.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/view": "6.43.15",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/language": "6.12.4",
+    "@codemirror/commands": "6.11.2",
+    "@lezer/highlight": "1.2.1",
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/lint": "6.9.8"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

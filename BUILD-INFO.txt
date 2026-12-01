@@ -1,0 +1,11 @@
+Brisk Electron Stage 2 — complete source package
+Base: accepted Brisk Electron Stage 1 source
+Overlay: Brisk Electron Stage 2 Python intelligence implementation
+Added: GitHub Actions Windows x64 portable build workflow
+
+Build locally (Windows, Node.js 20+):
+  npm install
+  npm test
+  npm run build:portable
+
+Build on GitHub: see docs/build-with-github-actions.md

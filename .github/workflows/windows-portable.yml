@@ -1,0 +1,47 @@
+name: Build Windows portable app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-portable:
+    name: Test and build Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build portable Windows folder and ZIP
+        run: npm run build:portable
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v5
+        with:
+          name: BriskIDE-Windows-x64
+          path: |
+            release/BriskIDE-portable-win32-x64.zip
+            release/BriskIDE/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

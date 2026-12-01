@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Brisk IDE</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Brisk's compact PyCharm-like toolbar: no traditional menu row or product splash. -->
+    <header class="titlebar" id="titlebar">
+      <button id="main-menu" class="main-menu-button menu-trigger" data-menu="main" type="button" title="Main Menu" aria-label="Main Menu">
+        <img src="./icons/menu.svg" alt="">
+      </button>
+      <div id="project-avatar" class="project-avatar" aria-hidden="true">BR</div>
+      <button id="project-switcher" class="topbar-chip project-switcher" type="button" title="Open project or recent projects">
+        <span id="project-title">No project</span><img class="chip-chevron" src="./icons/chevron-down.svg" alt="">
+      </button>
+      <button id="branch-switcher" class="topbar-chip branch-switcher" type="button" title="Git branch">
+        <img src="./icons/git-branch.svg" alt=""><span>main</span><img class="chip-chevron" src="./icons/chevron-down.svg" alt="">
+      </button>
+      <div class="titlebar-spacer"></div>
+      <button id="run-configuration" class="topbar-chip run-configuration" type="button" title="Run configuration">
+        <span>Current File</span><img class="chip-chevron" src="./icons/chevron-down.svg" alt="">
+      </button>
+      <button id="toolbar-run" class="topbar-icon-button run-action" type="button" title="Run (Stage 3)" aria-label="Run">
+        <img src="./icons/play.svg" alt="">
+      </button>
+      <button id="toolbar-debug" class="topbar-icon-button run-action" type="button" title="Debug (Stage 3)" aria-label="Debug">
+        <img src="./icons/bug.svg" alt="">
+      </button>
+      <button id="search-everywhere" class="topbar-icon-button search-action" type="button" title="Search Everywhere (Double Shift)" aria-label="Search Everywhere">
+        <img src="./icons/search.svg" alt="">
+      </button>
+      <div class="titlebar-window-spacer" aria-hidden="true"></div>
+    </header>
+
+    <main class="workbench">
+      <aside class="tool-stripe tool-stripe-left" aria-label="Tool windows">
+        <button class="stripe-button active" data-tool="project" title="Project" aria-label="Project"><img src="./icons/tw-project.svg" alt=""></button>
+        <button class="stripe-button" data-tool="commit" title="Commit (later stage)" aria-label="Commit"><img src="./icons/tw-commit.svg" alt=""></button>
+        <button class="stripe-button" data-tool="structure" title="Structure (later stage)" aria-label="Structure"><img src="./icons/tw-structure.svg" alt=""></button>
+        <button class="stripe-button" data-tool="bookmarks" title="Bookmarks (later stage)" aria-label="Bookmarks"><img src="./icons/tw-bookmarks.svg" alt=""></button>
+        <div class="stripe-spacer"></div>
+        <button class="stripe-button" data-tool="python-console" title="Python Console (later stage)" aria-label="Python Console"><img src="./icons/tw-python-console.svg" alt=""></button>
+        <button class="stripe-button" data-tool="packages" title="Python Packages (later stage)" aria-label="Python Packages"><img src="./icons/tw-packages.svg" alt=""></button>
+        <button class="stripe-button" data-tool="services" title="Services (later stage)" aria-label="Services"><img src="./icons/tw-services.svg" alt=""></button>
+        <button class="stripe-button" data-tool="run" title="Run (later stage)" aria-label="Run"><img src="./icons/tw-run.svg" alt=""></button>
+        <button class="stripe-button" data-tool="terminal" title="Terminal (later stage)" aria-label="Terminal"><img src="./icons/tw-terminal.svg" alt=""></button>
+        <button class="stripe-button" data-tool="todo" title="TODO (later stage)" aria-label="TODO"><img src="./icons/tw-todo.svg" alt=""></button>
+        <button class="stripe-button" data-tool="problems" title="Problems (Alt+6)" aria-label="Problems"><img src="./icons/tw-problems.svg" alt=""></button>
+      </aside>
+
+      <section class="project-panel" id="project-panel" aria-label="Project panel">
+        <div class="panel-heading">
+          <div class="panel-heading-title">Project</div>
+          <div class="panel-heading-actions">
+            <button class="small-icon-button tree-action" id="tree-new-file" title="New file" aria-label="New file">＋</button>
+            <button class="small-icon-button tree-action" id="tree-refresh" title="Refresh" aria-label="Refresh">↻</button>
+            <button class="small-icon-button tree-action" id="tree-collapse" title="Collapse all" aria-label="Collapse all">⊟</button>
+            <button class="small-icon-button" id="project-panel-close" title="Hide project panel" aria-label="Hide project panel">−</button>
+          </div>
+        </div>
+        <div class="project-root-label" id="project-root-label">Open a project to get started</div>
+        <div id="project-tree" class="project-tree" role="tree" tabindex="0" aria-label="Project files">
+          <div class="tree-empty">
+            <div>No project opened</div>
+            <button class="text-button" id="tree-open-project">Open Folder</button>
+          </div>
+        </div>
+        <div class="tree-footer">
+          <span id="tree-count">0 items</span><span id="tree-filter-state">All files</span>
+        </div>
+      </section>
+      <div class="splitter" id="project-splitter" role="separator" aria-orientation="vertical" aria-label="Resize project panel" tabindex="0"></div>
+
+      <section class="editor-workspace">
+        <div class="editor-toolbar">
+          <div id="tabs" class="tabs" role="tablist" aria-label="Open files">
+            <div class="tabs-placeholder">No files open</div>
+          </div>
+          <div class="editor-toolbar-actions">
+            <button class="small-icon-button" id="editor-find" title="Find in current file (Ctrl+F)" aria-label="Find">⌕</button>
+            <button class="small-icon-button" id="editor-split" title="Split editor (not available in Stage 1)" disabled>▥</button>
+          </div>
+        </div>
+
+        <div class="editor-main" id="editor-main">
+          <button id="inspection-widget" class="inspection-widget" type="button" title="Open Problems (Alt+6)" aria-label="Python inspection results" hidden></button>
+          <div class="editor-error-stripe" id="editor-error-stripe" aria-label="Problem markers"></div>
+          <div id="parameter-info" class="parameter-info" hidden></div>
+          <div id="welcome" class="welcome-screen hidden" aria-hidden="true"></div>
+          <div id="editor-host" class="editor-host hidden" aria-label="Code editor"></div>
+        </div>
+
+        <section class="bottom-panel" id="bottom-panel" aria-label="Bottom tool window" hidden>
+          <div class="bottom-panel-heading">
+            <div class="bottom-tabs">
+              <button class="bottom-tab active" data-bottom="problems">Problems</button>
+              <button class="bottom-tab" data-bottom="terminal">Terminal</button>
+            </div>
+            <button class="small-icon-button" id="bottom-panel-close" title="Hide bottom panel">×</button>
+          </div>
+          <div class="bottom-panel-content" id="bottom-panel-content"></div>
+        </section>
+        <div class="bottom-toolstrip" id="bottom-toolstrip" hidden>
+          <button class="bottom-tool-button" data-bottom="problems">Problems</button>
+          <button class="bottom-tool-button" data-bottom="terminal">Terminal</button>
+        </div>
+      </section>
+
+      <aside class="tool-stripe tool-stripe-right" aria-label="Additional tool windows">
+        <button class="stripe-button" data-tool="database" title="Database (Stage 5)" aria-label="Database"><img src="./icons/database.svg" alt=""></button>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-project-icon" aria-hidden="true"></span>
+        <span id="status-project">No project</span><span class="status-separator">›</span><span id="status-file">No file</span>
+      </div>
+      <div class="status-spacer"></div>
+      <div class="status-right">
+        <span id="status-index">Ready</span><span id="status-position">1:1</span>
+        <span id="status-eol">CRLF</span><span>UTF-8</span><span id="status-indent">4 spaces</span>
+        <span id="status-language">Python</span><span id="status-interpreter">Python 3</span><span id="status-python-tools" title="Python tool status">Ruff · ty</span>
+        <span id="software-mode" class="software-indicator" hidden>Software mode</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Kept hidden so the existing action handlers stay centralized in app.js. -->
+  <div class="compat-controls" hidden>
+    <button id="theme-toggle" type="button">◐</button>
+    <button id="welcome-open-project" type="button">Open Project</button>
+    <button id="welcome-open-file" type="button">Open File</button>
+    <button id="welcome-recent" type="button">Recent Projects</button>
+  </div>
+  <div id="menu-popup" class="menu-popup" hidden></div>
+  <div id="overlay" class="overlay" hidden>
+    <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="dialog-heading"><strong id="dialog-title">Search Everywhere</strong><button id="dialog-close" class="small-icon-button" title="Close">×</button></div>
+      <div id="dialog-body" class="dialog-body"></div>
+    </section>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script type="module" src="./bundle/renderer.js"></script>
+</body>
+</html>
